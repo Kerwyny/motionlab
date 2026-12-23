@@ -1,0 +1,649 @@
+#types {
+  margin-bottom: 18px;
+}
+.camBtn {
+  display: flex;
+  width: 100%;
+  margin: 0 0 20px;
+  background: #1d2226;
+  border: 1px solid #353d43;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-size: 0.925rem;
+  border-radius: 11px;
+  gap: 8px;
+}
+.camBtn:hover {
+  border-color: #75835d;
+}
+.camBtn svg:first-child,
+.camHeading svg {
+  color: var(--green);
+}
+.camBtn svg:last-child {
+  width: 16px;
+  height: 16px;
+  color: #aeb8c0;
+}
+.camBtn span {
+  color: var(--muted);
+  margin-left: auto;
+  font-size: 0.855rem;
+}
+.camBtn.configured span {
+  color: var(--green);
+}
+#reviewCam {
+  margin-right: auto;
+}
+.actions {
+  margin-left: auto;
+}
+#cameraDialog {
+  width: min(716px, 95vw);
+  max-height: 94vh;
+  max-height: 94dvh;
+  background: #181c20;
+  border-radius: 20px;
+  padding: 0;
+  overscroll-behavior: contain;
+}
+#cameraForm {
+  padding: 23px 26px 0;
+}
+.camHeading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.27rem;
+}
+.camHeading .icon svg {
+  color: #b4bbc1;
+}
+.camHeading h2 svg {
+  width: 23px;
+  height: 23px;
+}
+#cameraTip,
+.cameraInfo {
+  color: #aeb7bf;
+  font-size: 0.915rem;
+  line-height: 1.6;
+  margin: 9px 0 17px;
+}
+.camGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.bearing,
+.elevation {
+  min-width: 0;
+}
+#azText,
+#headingText {
+  margin-left: 5px;
+  color: var(--green);
+  font-size: 0.895rem;
+}
+.camField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+}
+.camField label {
+  font-size: 0.94rem;
+  font-weight: 510;
+}
+.camNumber {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #adb6c0;
+  min-width: 82px;
+  justify-content: flex-end;
+  border: 1px solid #414850;
+  background: #101315;
+  border-radius: 8px;
+  padding-right: 8px;
+  font-size: 0.855rem;
+}
+.camNumber input {
+  padding: 6px 2px 6px 6px;
+  width: 55px;
+  background: none;
+  text-align: right;
+  outline: none !important;
+  border: 0;
+  font: 1rem/1.4 var(--mono);
+  appearance: textfield;
+  -moz-appearance: textfield;
+  color: #eff5f7;
+}
+.camNumber input::-webkit-inner-spin-button,
+.camNumber input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.camNumber:focus-within {
+  border-color: var(--green);
+}
+#dialWrap {
+  position: relative;
+  max-width: 315px;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 8px auto 0;
+  user-select: none;
+}
+#dial {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 50%;
+}
+#pin {
+  cursor: grab;
+}
+#dialWrap .direction {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 5px;
+  border-radius: 8px;
+  color: #b7c0c8;
+  font-size: 0.895rem;
+  font-weight: 500;
+  touch-action: manipulation;
+  line-height: 1.25;
+}
+#dialWrap .direction.current,
+#dialWrap .direction:hover {
+  color: var(--green);
+}
+:is(#heightRange, #headingRange) {
+  display: block;
+  width: 100%;
+  height: 21px;
+  background: transparent;
+  margin: 10px 0 7px;
+  accent-color: var(--green);
+  cursor: pointer;
+  appearance: none;
+}
+:is(#heightRange, #headingRange)::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--green) var(--fill), #3a434a var(--fill));
+  height: 4px;
+  border-radius: 3px;
+}
+:is(#heightRange, #headingRange)::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  background: var(--green);
+  border: 2px solid #19200f;
+  margin-top: -5px;
+  border-radius: 50%;
+}
+:is(#heightRange, #headingRange)::-moz-range-track {
+  height: 4px;
+  background: #3a434a;
+}
+:is(#heightRange, #headingRange)::-moz-range-progress {
+  background: var(--green);
+}
+.heightPresets {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 18px;
+}
+:is(.heightPresets, .aimPresets) button {
+  background: #262c31;
+  color: #c0c9ce;
+  font-size: 0.865rem;
+  min-height: 32px;
+  border-radius: 7px;
+  border: 1px solid #3a4248;
+}
+:is(.heightPresets, .aimPresets) button:hover,
+:is(.heightPresets, .aimPresets) .picked,
+#aimAuto[aria-pressed='true'] {
+  background: #2c3723;
+  color: var(--green);
+  border-color: #77934f;
+}
+.elevation .camField + .camField {
+  margin-top: 12px;
+}
+.profile {
+  position: relative;
+  margin-top: 16px;
+  background: #121619;
+  border: 1px solid #30363a;
+  border-radius: 12px;
+  padding: 4px;
+}
+.profile svg {
+  display: block;
+  width: 100%;
+  height: 111px;
+}
+#tiltText {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  padding: 3px 7px;
+  background: #202a1df7;
+  border-radius: 6px;
+  color: var(--green);
+  font-size: 0.84rem;
+}
+#cameraDialog .cameraInfo {
+  font-size: 0.87rem;
+  margin: 15px 0 18px;
+}
+.camFoot {
+  background: #181c20;
+  border-top: 1px solid #333b40;
+  position: sticky;
+  bottom: 0;
+  padding: 17px 0 20px;
+  z-index: 2;
+}
+.camFoot .primary {
+  min-width: 142px;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.camFoot .text {
+  color: #c3cbd0;
+}
+.camFoot .text:hover {
+  color: var(--green);
+}
+#shot {
+  background-color: #252c30 !important;
+}
+#shot.on {
+  color: var(--green);
+  border-color: #78964f !important;
+  background-color: #293522 !important;
+}
+#views {
+  width: 88px;
+}
+#modelTag {
+  max-width: calc(100% - 65px);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+@media (min-width: 841px) and (max-height: 900px) {
+  #types button {
+    min-height: 82px;
+    gap: 4px;
+  }
+  #types {
+    margin-top: 12px;
+    margin-bottom: 14px;
+  }
+  #drop {
+    min-height: 133px;
+    margin: 11px 0 15px;
+  }
+  .camBtn {
+    margin: 0 0 14px;
+    min-height: 45px;
+  }
+  #settings {
+    padding: 21px 23px;
+  }
+  .advice {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 1020px) {
+  #reviewCam span {
+    display: none;
+  }
+  .camBtn {
+    padding: 9px;
+  }
+  .camBtn span {
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 840px) {
+  #types {
+    margin-bottom: 12px;
+  }
+  .camBtn {
+    min-height: 43px;
+    margin-bottom: 14px;
+  }
+  .actions {
+    gap: 7px;
+  }
+  #reviewCam {
+    margin-right: 0;
+  }
+}
+@media (max-width: 660px) {
+  #cameraForm {
+    padding: 14px 17px 0;
+  }
+  #cameraDialog {
+    max-height: 96dvh;
+  }
+  .camHeading h2 {
+    font-size: 1.13rem;
+  }
+  .camGrid {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .camField {
+    min-height: 32px;
+  }
+  .camField label {
+    font-size: 0.9rem;
+  }
+  .camNumber input {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .camNumber {
+    min-width: 78px;
+  }
+  #cameraTip {
+    font-size: 0.85rem;
+    margin: 7px 0 11px;
+  }
+  #dialWrap {
+    margin: 2px auto;
+    max-width: clamp(216px, 30dvh, 260px);
+  }
+  #dialWrap .direction {
+    font-size: 0.82rem;
+    padding: 4px;
+  }
+  :is(#heightRange, #headingRange) {
+    margin: 5px 0;
+  }
+  .heightPresets {
+    margin-bottom: 10px;
+  }
+  :is(.heightPresets, .aimPresets) button {
+    min-height: 31px;
+  }
+  .elevation .camField + .camField {
+    margin-top: 7px;
+  }
+  .profile {
+    margin-top: 9px;
+    padding: 0;
+  }
+  .profile svg {
+    height: 75px;
+    width: 82%;
+  }
+  #tiltText {
+    right: 7px;
+    top: 7px;
+  }
+  #cameraDialog .cameraInfo {
+    font-size: 0.8rem;
+    margin: 9px 0;
+  }
+  .camFoot {
+    padding: 11px 0 max(12px, env(safe-area-inset-bottom));
+  }
+  .camFoot .primary {
+    min-height: 40px;
+    min-width: 120px;
+  }
+  #reviewCam {
+    font-size: 0.85rem;
+  }
+  #reviewCam svg {
+    width: 16px;
+  }
+  .actions .small {
+    font-size: 0.855rem;
+    padding: 7px 9px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  #views {
+    right: 0 !important;
+    top: auto !important;
+    bottom: 39px !important;
+  }
+  #viewer:not(.review #viewer) #views {
+    right: 42px !important;
+    bottom: auto !important;
+    top: 0 !important;
+  }
+  .stamp {
+    max-width: calc(100% - 15px);
+  }
+}
+@media (max-width: 390px) {
+  .actions .small {
+    font-size: 0.83rem;
+    padding: 7px;
+    gap: 5px;
+  }
+  #fresh svg {
+    display: none;
+  }
+  #reviewCam {
+    font-size: 0.83rem;
+  }
+}
+
+#dialWrap {
+  max-width: 278px;
+  margin: 1px auto;
+}
+#turnHandle {
+  cursor: grab;
+}
+#turnHandle:hover circle:nth-of-type(2) {
+  fill: #3d5321;
+  stroke: var(--green);
+}
+#cameraForm .headingField {
+  margin-top: 3px;
+}
+#headingRange {
+  margin: 6px 0;
+}
+.aimPresets {
+  display: grid;
+  grid-template-columns: 2.2fr repeat(4, 1fr);
+  gap: 6px;
+}
+.aimPresets button {
+  padding: 3px;
+  min-height: 34px;
+}
+#aimStatus {
+  font-size: 0.865rem;
+  color: var(--green);
+  padding: 11px 0 0;
+  line-height: 1.55;
+}
+#aimStatus.warning {
+  color: #ffd397;
+}
+#shotWarning {
+  position: absolute;
+  left: 12px;
+  bottom: 46px;
+  color: #ffd397;
+  background: #2e2518ee;
+  border-radius: 6px;
+  padding: 4px 8px;
+  pointer-events: none;
+  font-size: 0.8rem;
+  max-width: calc(100% - 66px);
+}
+#cameraDialog .cameraInfo {
+  margin: 13px 0;
+}
+#cameraDialog .camFoot {
+  padding: 13px 0 16px;
+}
+#cameraDialog .camGrid {
+  align-items: start;
+}
+@media (min-width: 661px) and (max-height: 735px) {
+  #cameraForm {
+    padding-top: 14px;
+  }
+  #dialWrap {
+    max-width: clamp(212px, 35dvh, 260px);
+  }
+  #cameraTip {
+    margin: 6px 0 11px;
+  }
+  #cameraDialog .cameraInfo {
+    margin: 9px 0;
+  }
+  #cameraDialog .camFoot {
+    padding: 10px 0 12px;
+  }
+  .profile svg {
+    height: 93px;
+  }
+}
+@media (max-width: 660px) {
+  #dialWrap {
+    max-width: clamp(222px, 30dvh, 262px);
+  }
+  #cameraDialog .cameraInfo {
+    margin: 10px 0;
+  }
+  #cameraDialog .camFoot {
+    padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+  }
+  .camGrid {
+    gap: 16px;
+  }
+  .bearing {
+    display: flex;
+    flex-direction: column;
+  }
+  #aimStatus {
+    font-size: 0.82rem;
+    padding: 10px 0 0;
+  }
+  #cameraCaption {
+    white-space: normal;
+    text-align: right;
+  }
+  .camBtn {
+    gap: 6px;
+  }
+  .camBtn svg {
+    flex-shrink: 0;
+  }
+}
+
+#dialWrap.outside #optics > path {
+  opacity: 0.5;
+}
+@media (max-width: 390px) {
+  #headingText {
+    font-size: 0.8rem;
+  }
+  .camField.headingField label {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 345px) {
+  #headingText {
+    display: block;
+    margin-left: 0;
+  }
+}
+#rigInfo {
+  padding: 12px 21px 15px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: #aeb8be;
+  line-height: 1.55;
+}
+.rigControls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+}
+.rigControls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: #d4dce0;
+}
+.rigControls input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+#poseStatus {
+  margin-left: auto;
+  color: #bdc8cc;
+}
+#rigHelp {
+  margin: 6px 0 0;
+  font-size: 0.825rem;
+}
+#viewer.big #rigInfo {
+  display: none;
+}
+#viewer .fitbar {
+  white-space: nowrap;
+}
+@media (max-width: 660px) {
+  #rigInfo {
+    padding: 10px 12px;
+  }
+  #poseStatus {
+    margin-left: 0;
+    font-size: 0.8rem;
+  }
+  .rigControls {
+    gap: 4px 13px;
+  }
+  .review .viewbar {
+    flex-wrap: wrap;
+  }
+  .review .viewbar > .row:last-child {
+    margin-left: auto;
+  }
+}
+.review #viewer:not(.big) {
+  height: auto;
+}
+.review #viewer:not(.big) #visual {
+  flex: 0 0 clamp(320px, 46vh, 710px);
+}
+@media (max-width: 840px) {
+  .review #viewer:not(.big) #visual {
+    flex-basis: clamp(302px, 45vh, 555px);
+  }
+}
+@media (max-width: 600px) {
+  .review #viewer:not(.big) #visual {
+    flex-basis: clamp(510px, 67dvh, 745px);
+  }
+}

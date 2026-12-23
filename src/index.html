@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0e10" />
+    <meta
+      name="description"
+      content="在浏览器内选择训练视频，生成三维姿态回放，对照原片、动作轨迹与关节角度。"
+    />
+    <title>MotionLab · 训练回放</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./camera.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <img src="./mark.svg" width="38" height="35" alt="" />Motion<span>Lab</span>
+        </div>
+        <div class="navlinks">
+          <button id="home" class="here"><i data-i="box"></i>动作分析</button
+          ><button id="history"><i data-i="history"></i>本机记录</button>
+        </div>
+        <button id="help" class="quiet"><i data-i="circle-help"></i><span>拍摄指南</span></button>
+      </nav>
+    </header>
+    <main>
+      <div class="bar">
+        <h1 id="title">训练回放</h1>
+        <div class="secure"><i data-i="shield-check"></i>默认本机处理</div>
+        <div class="actions" hidden>
+          <button id="fresh" class="small"><i data-i="plus"></i>新建分析</button
+          ><button class="small" id="reviewCam">
+            <i data-i="camera"></i>拍摄机位<span id="reviewCamText"></span></button
+          ><button id="save" class="primary small"><i data-i="save"></i>保存到本机</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section id="settings" class="panel">
+          <div class="between"><h2>选择动作</h2></div>
+          <div id="types"></div>
+          <button class="camBtn" id="cameraSetting" aria-haspopup="dialog">
+            <i data-i="camera"></i>拍摄机位<span id="cameraCaption">自动</span
+            ><i data-i="chevron-right"></i>
+          </button>
+          <div class="between section">
+            <h2>训练视频</h2>
+            <button id="replace" class="text" hidden>重新选择</button>
+          </div>
+          <input id="file" type="file" accept="video/*,.m4v,.mov,.mp4,.webm" hidden />
+          <button id="drop">
+            <span class="uploadIcon"><i data-i="upload"></i></span
+            ><span class="headline"
+              ><span>选择视频</span><span class="drophint"> 或拖放至此</span></span
+            ><span class="fine">MP4、MOV、WebM</span>
+          </button>
+          <div id="clip" hidden>
+            <div class="filename">
+              <i data-i="file-video"></i><span id="filename"></span
+              ><button class="icon" id="remove" aria-label="移除视频"><i data-i="x"></i></button>
+            </div>
+            <div class="between trim">
+              <label
+                >开始
+                <input id="start" aria-label="开始秒数" type="number" min="0" step=".1" value="0" />
+                秒</label
+              ><label
+                >结束
+                <input id="end" aria-label="结束秒数" type="number" min="0" step=".1" /> 秒</label
+              >
+            </div>
+            <div class="between row slim">
+              <button id="markA" class="text">当前帧设为起点</button
+              ><button id="markB" class="text">当前帧设为终点</button>
+            </div>
+          </div>
+          <button id="go" class="primary" aria-disabled="true">
+            <i data-i="box"></i><span>生成 3D 回放</span>
+          </button>
+          <div id="manualTools" hidden>
+            <button id="manual" class="text">侧拍自动标点 · 可用 GPT 复核</button
+            ><button id="emptyMarks" class="text">直接手动标点</button>
+          </div>
+          <div class="advice"><i data-i="video"></i><span id="hint"></span></div>
+        </section>
+        <section id="viewer" class="panel">
+          <div class="between viewbar">
+            <div class="row vtitle">
+              <strong id="exercise">深蹲</strong><span id="tag">动作示例</span
+              ><button
+                id="stable"
+                class="fitbar"
+                aria-pressed="true"
+                hidden
+                title="切换稳定骨架和原始姿态估算"
+              >
+                稳定骨架</button
+              ><button id="fitbar" class="fitbar" aria-pressed="false" hidden>背杠拟合</button>
+            </div>
+            <div class="row">
+              <div id="modes">
+                <button data-mode="0" class="chosen">全身</button><button data-mode="1">骨骼</button
+                ><button data-mode="2">肌群</button>
+              </div>
+              <button id="expand" class="icon" title="放大查看" aria-label="放大查看">
+                <i data-i="maximize"></i>
+              </button>
+            </div>
+          </div>
+          <div id="visual">
+            <div id="original" hidden>
+              <video id="film" muted playsinline preload="auto" disablepictureinpicture></video
+              ><canvas id="overlay"></canvas><span id="origTag" class="stamp">原视频</span>
+            </div>
+            <div id="modelBox">
+              <div id="model"></div>
+              <span id="modelTag" class="stamp" hidden>3D 估算</span>
+              <span id="shotWarning" hidden role="status"></span>
+              <div id="tools">
+                <button
+                  class="icon"
+                  id="shot"
+                  hidden
+                  title="回到拍摄视角"
+                  aria-label="回到拍摄视角"
+                >
+                  <i data-i="camera"></i></button
+                ><button class="icon" id="view" title="选择视角" aria-label="选择视角">
+                  <i data-i="move-3d"></i>
+                </button>
+                <div id="views" hidden>
+                  <button data-yaw="0">正面</button
+                  ><button data-yaw="1.5707963267948966">右侧</button
+                  ><button data-yaw="3.141592653589793">背面</button
+                  ><button data-yaw="-1.5707963267948966">左侧</button>
+                </div>
+                <button class="icon" id="reset" title="复位视角" aria-label="复位视角">
+                  <i data-i="rotate-ccw"></i>
+                </button>
+                <button
+                  class="icon selected"
+                  id="lines"
+                  title="开关关节轨迹"
+                  aria-label="开关关节轨迹"
+                  aria-pressed="true"
+                >
+                  <i data-i="spline"></i>
+                </button>
+              </div>
+              <div id="dragHint"><i data-i="orbit"></i>拖动旋转<span> · 滚轮缩放</span></div>
+              <div id="missing" hidden>这一帧未识别到完整姿态</div>
+              <div id="muscle" hidden></div>
+            </div>
+            <div id="processing" hidden>
+              <i data-i="scan-line"></i><strong id="phase">正在准备模型</strong
+              ><progress id="progress" max="100" value="0"></progress><span id="detail"></span
+              ><button id="cancel" class="small">取消分析</button>
+            </div>
+          </div>
+          <div id="manualPanel" hidden>
+            <div class="between wrap">
+              <div><strong id="pointStep"></strong><span id="markCount"></span></div>
+              <div class="row wrap editActions">
+                <button id="pinAnkle" aria-pressed="false">固定踝点</button
+                ><button id="originalMarks" aria-pressed="false">对照原点</button
+                ><button id="replaceMarks">重标</button><button id="resetMarks">还原此帧</button
+                ><button id="undo">撤销</button>
+              </div>
+            </div>
+            <div id="keyStrip">
+              <span>关键帧</span>
+              <div class="row" id="keys"></div>
+            </div>
+            <p>
+              拖动错点可修正邻近帧。若手机和脚都没动，可把这一帧的踝点固定到整段。纯手动时请标出开始、转折和结束。
+            </p>
+            <div class="between wrap">
+              <button id="abort" class="text">退出标点</button>
+              <div class="row wrap">
+                <button class="small" id="suggest">GPT 辅助标点</button
+                ><button id="apply" class="primary small">生成回放</button>
+              </div>
+            </div>
+          </div>
+          <div id="controls">
+            <button class="icon" id="play" aria-label="播放"><i data-i="play"></i></button>
+            <button class="icon" id="prev" title="后退 0.1 秒" aria-label="后退 0.1 秒">
+              <i data-i="step-back"></i>
+            </button>
+            <button class="icon" id="next" title="前进 0.1 秒" aria-label="前进 0.1 秒">
+              <i data-i="step-forward"></i>
+            </button>
+            <span id="time">00:02</span
+            ><input
+              type="range"
+              min="0"
+              max="4"
+              step=".01"
+              id="timeline"
+              aria-label="播放位置"
+            /><span id="duration">00:04</span>
+            <label class="rate"
+              ><select id="rate" aria-label="播放速度">
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option></select
+              ><i data-i="chevron-down"></i
+            ></label>
+            <button
+              class="icon selected"
+              id="loop"
+              aria-pressed="true"
+              aria-label="循环播放"
+              title="循环播放"
+            >
+              <i data-i="repeat"></i>
+            </button>
+          </div>
+          <div id="rigInfo" hidden>
+            <button id="refine" class="text" hidden>侧拍标点 · 调整或用 GPT 复核</button>
+            <div class="rigControls">
+              <label id="levelRow" hidden
+                ><input type="checkbox" id="level" checked /><span id="levelName"
+                  >站姿校准</span
+                ></label
+              >
+              <label id="plantRow" hidden
+                ><input type="checkbox" id="plant" checked />足底贴地示意</label
+              >
+              <span id="poseStatus"></span>
+            </div>
+            <p id="rigHelp"></p>
+          </div>
+        </section>
+      </div>
+      <section id="stats" class="panel" hidden>
+        <div class="between">
+          <div class="row">
+            <h2 id="label">膝关节夹角</h2>
+            <strong class="value" id="angle"></strong>
+          </div>
+          <span class="fine" id="quality"></span>
+        </div>
+        <canvas id="chart" aria-label="关节夹角随时间的变化，可拖动定位"></canvas>
+        <div class="row repbox">
+          <span id="repsLabel"></span>
+          <div id="reps" class="row"></div>
+        </div>
+        <p id="note"></p>
+      </section>
+    </main>
+    <dialog id="gptDialog" aria-label="GPT 辅助标点"></dialog>
+    <dialog id="sheet">
+      <div class="between">
+        <h2 id="dialogTitle"></h2>
+        <button class="icon" id="close" aria-label="关闭"><i data-i="x"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="snack" role="status" hidden></div>
+    <dialog id="cameraDialog" aria-labelledby="cameraTitle">
+      <form id="cameraForm" novalidate>
+        <div class="between camHeading">
+          <h2 id="cameraTitle"><i data-i="camera"></i>拍摄机位</h2>
+          <button type="button" class="icon" id="cameraClose" aria-label="取消机位设置">
+            <i data-i="x"></i>
+          </button>
+        </div>
+        <p id="cameraTip"></p>
+        <div class="camGrid">
+          <div class="bearing">
+            <div class="camField">
+              <label for="azNum">手机位置 <span id="azText"></span></label>
+              <div class="camNumber">
+                <input
+                  type="number"
+                  id="azNum"
+                  min="0"
+                  max="360"
+                  step="1"
+                  inputmode="numeric"
+                  required
+                /><span>°</span>
+              </div>
+            </div>
+            <div id="dialWrap">
+              <svg
+                viewBox="0 0 300 300"
+                id="dial"
+                tabindex="0"
+                role="slider"
+                aria-label="360 度拍摄方位盘"
+                aria-valuemin="0"
+                aria-valuemax="359"
+                aria-valuenow="0"
+              >
+                <defs>
+                  <linearGradient id="beam" x1="0" x2="0" y1="0" y2="1">
+                    <stop stop-color="#c1fa61" stop-opacity=".35" />
+                    <stop offset="1" stop-color="#c1fa61" stop-opacity=".03" />
+                  </linearGradient>
+                </defs>
+                <circle cx="150" cy="150" r="94" stroke="#424b50" fill="#151a1e" />
+                <g fill="none" stroke="#354046" stroke-width="1">
+                  <circle cx="150" cy="150" r="59" stroke-dasharray="3 4" />
+                  <path
+                    d="M56 150H244M150 56v188M83.53 83.53l132.94 132.94M83.53 216.47L216.47 83.53"
+                    stroke-dasharray="3 4"
+                  />
+                </g>
+                <g id="tickRing"></g>
+                <g id="pin">
+                  <path
+                    id="guideRay"
+                    d="M150 56V150"
+                    stroke="#a9b7bf"
+                    stroke-width="1"
+                    stroke-dasharray="2 4"
+                    pointer-events="none"
+                  />
+                  <g id="optics">
+                    <path d="M150 56 199 176 101 176Z" fill="url(#beam)" pointer-events="none" />
+                    <path
+                      d="M150 56V174"
+                      stroke="#c1fa61"
+                      stroke-width="1.6"
+                      stroke-dasharray="4 4"
+                      pointer-events="none"
+                    />
+                    <g id="turnHandle">
+                      <title>拖动箭头旋转镜头</title>
+                      <circle cx="150" cy="95" r="19" fill="transparent" />
+                      <circle
+                        cx="150"
+                        cy="95"
+                        r="11.5"
+                        fill="#19211c"
+                        stroke="#e7efe4"
+                        stroke-width="1.5"
+                      />
+                      <path
+                        d="M144 91 150 94 156 91 150 102 Z"
+                        fill="white"
+                        stroke="white"
+                        stroke-linejoin="round"
+                      />
+                    </g>
+                  </g>
+                  <g id="cameraIcon">
+                    <title>拖动相机改变位置</title>
+                    <circle
+                      cx="150"
+                      cy="56"
+                      r="18"
+                      fill="#bff962"
+                      stroke="#17200e"
+                      stroke-width="2"
+                    />
+                    <g fill="none" stroke="#1b2513" stroke-linejoin="round" stroke-width="1.9">
+                      <path
+                        d="M143 51h3l2-2.5h4l2 2.5h3q2 0 2 2v8q0 2-2 2h-14q-2 0-2-2v-8q0-2 2-2Z"
+                      />
+                      <circle cx="150" cy="56.8" r="3.3" />
+                    </g>
+                  </g>
+                </g>
+                <g pointer-events="none">
+                  <rect
+                    x="114"
+                    y="144"
+                    width="72"
+                    height="25"
+                    rx="12.5"
+                    fill="#798690"
+                    stroke="#1a2025"
+                    stroke-width="3"
+                  />
+                  <path d="M132 152l-3 16q21 12 42 0l-3-16" fill="#64717c" />
+                  <circle
+                    cx="150"
+                    cy="146"
+                    r="18"
+                    fill="#d9e1e6"
+                    stroke="#232a2d"
+                    stroke-width="3"
+                  />
+                  <path d="M144 132 150 123 156 132" fill="#d9e1e6" />
+                  <path
+                    d="M142 119 150 111 158 119"
+                    fill="none"
+                    stroke="#ced5dc"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              </svg>
+            </div>
+            <div class="camField headingField">
+              <label for="headingNum">镜头朝向 <span id="headingText"></span></label>
+              <div class="camNumber">
+                <input
+                  type="number"
+                  id="headingNum"
+                  min="0"
+                  max="360"
+                  step="1"
+                  inputmode="numeric"
+                  required
+                /><span>°</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="headingRange"
+              aria-label="旋转镜头"
+              min="0"
+              max="359"
+              step="1"
+            />
+            <div class="aimPresets">
+              <button type="button" id="aimAuto" aria-pressed="true">自动对准</button>
+              <button type="button" data-bearing="0" aria-label="朝北 0°">北</button>
+              <button type="button" data-bearing="90" aria-label="朝东 90°">东</button>
+              <button type="button" data-bearing="180" aria-label="朝南 180°">南</button>
+              <button type="button" data-bearing="270" aria-label="朝西 270°">西</button>
+            </div>
+          </div>
+          <div class="elevation">
+            <div class="camField">
+              <label for="heightNum">镜头离地高度</label>
+              <div class="camNumber">
+                <input
+                  type="number"
+                  id="heightNum"
+                  min="0"
+                  max="350"
+                  step="1"
+                  inputmode="numeric"
+                  required
+                /><span>cm</span>
+              </div>
+            </div>
+            <input
+              type="range"
+              id="heightRange"
+              aria-label="镜头离地高度滑块"
+              min="0"
+              max="350"
+              step="1"
+            />
+            <div class="heightPresets">
+              <button data-height="10" type="button">地面</button
+              ><button data-height="45" type="button">长凳</button
+              ><button data-height="100" type="button">腰高</button
+              ><button data-height="140" type="button">胸高</button>
+            </div>
+            <div class="camField">
+              <label for="distanceNum">手机到人的水平距离</label>
+              <div class="camNumber">
+                <input
+                  type="number"
+                  id="distanceNum"
+                  min=".5"
+                  max="15"
+                  step=".1"
+                  inputmode="decimal"
+                  required
+                /><span>m</span>
+              </div>
+            </div>
+            <div class="camField">
+              <label for="targetNum">画面中心离地高度</label>
+              <div class="camNumber">
+                <input
+                  type="number"
+                  id="targetNum"
+                  min="0"
+                  max="300"
+                  step="1"
+                  inputmode="numeric"
+                  required
+                /><span>cm</span>
+              </div>
+            </div>
+            <div class="profile">
+              <svg viewBox="0 0 272 110" aria-hidden="true">
+                <g stroke="#475158" stroke-width="1" stroke-dasharray="3 4">
+                  <path d="M12 21H258M12 47H258M12 73H258" />
+                </g>
+                <path d="M10 98H260" stroke="#738188" />
+                <path id="post" stroke="#67737c" stroke-width="2" />
+                <path id="lensPath" fill="#c1fa6122" />
+                <path id="sight" stroke="#c1fa61" stroke-dasharray="4 3" stroke-width="1.5" />
+                <g id="person" fill="#aebdc5">
+                  <circle cy="-158" r="14" />
+                  <path
+                    d="M0-131V-80M-21-86L-15-128Q-14-137 0-137Q14-137 15-128L21-86M-14-6-10-78H10L14-6"
+                    fill="none"
+                    stroke="#aebdc5"
+                    stroke-linecap="round"
+                    stroke-width="13"
+                  />
+                </g>
+                <g id="lens" fill="#c1fa61">
+                  <rect x="-9" y="-6" rx="2" width="13" height="12" />
+                  <path d="M4-2 10-5V5L4 2Z" />
+                </g>
+                <circle
+                  id="targetMark"
+                  r="3.8"
+                  fill="#c1fa61"
+                  stroke="#202915"
+                  stroke-width="1.5"
+                /></svg
+              ><output id="tiltText"></output>
+            </div>
+            <div id="aimStatus" aria-live="polite"></div>
+          </div>
+        </div>
+        <p class="cameraInfo">
+          选「南」可让镜头固定朝图下方（180°）。画面中心高度沿镜头方向估算，距离取上面填的水平距离。
+        </p>
+        <div class="between camFoot">
+          <button type="button" class="text" id="cameraAuto">
+            <i data-i="rotate-ccw"></i>恢复自动</button
+          ><button type="submit" class="primary" id="cameraApply">应用机位</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
