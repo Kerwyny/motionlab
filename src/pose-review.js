@@ -169,6 +169,7 @@ export async function reviewBodyPose({video,exercise,frames,position,commit}){
     $('gGrid').replaceChildren()
     for(const f of list){
       const card=document.createElement('div'),canvas=document.createElement('canvas'),line=document.createElement('label'),check=document.createElement('input')
+      card.className='body-review-frame'
       canvas.width=f.canvas.width;canvas.height=f.canvas.height;canvas.style.width='100%';canvas.style.height='auto'
       check.type='checkbox';check.checked=true
       line.append(check,document.createTextNode(f.t.toFixed(2)+' s'))
