@@ -28,6 +28,8 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Set `PORT` to change the port. The
 
 ### Optional GPT assistance
 
+After ordinary 3D analysis of any of the six exercises, use **GPT / 手动 · 全身标点复核** to choose up to six frames. Review anatomical left/right shoulders, elbows, wrists, hips, knees and ankles; drag individual points and explicitly apply selected corrections. The API is optional; manual correction remains local. This experimental mode adjusts nearby observations and approximates changes in 3D using the original pose depth and a fitted image-plane scale. It cannot recover missing depth or guarantee improved accuracy; compare with the original replay using **恢复原始回放**. If the scale fit is unreliable, only 2D observations change. Only selected stills are sent, not the video. Returned token counts are shown when available. The existing four-point side-view and ChatGPT plugin workflows remain unchanged.
+
 Review the selected frames before sharing them. They may include faces or bystanders.
 
 - **ChatGPT** — Copy the selected images and prompt into ChatGPT, then paste the JSON response back into the editor. This also works on static hosts.
