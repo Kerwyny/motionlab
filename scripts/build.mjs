@@ -53,6 +53,7 @@ const files = [
   'landmarks.js',
   'transfer.js',
   'suggest.js',
+  'pose-review.js',
   'camera.js',
   'studio.js',
   'poses.js',

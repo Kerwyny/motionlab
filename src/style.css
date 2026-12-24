@@ -1455,3 +1455,11 @@ dialog #content .primary {
     margin: 0 0 6px;
   }
 }
+
+/* Larger review targets; the legacy four-point dialog is unchanged. */
+#gGrid:has(.body-review-frame) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#gGrid .body-review-frame { min-width:0; border-radius:10px; overflow:hidden; background:#101315; box-shadow:0 0 0 1px #373e43; }
+#gGrid .body-review-frame:has(:checked) { box-shadow:0 0 0 1.5px var(--green); }
+#gGrid .body-review-frame label { display:flex; align-items:center; justify-content:center; gap:8px; padding:7px; border-radius:0; box-shadow:none; }
+#gGrid .body-review-frame input { position:static; flex:none; margin:0; }
+@media(max-width:600px) { #gGrid:has(.body-review-frame) { grid-template-columns:1fr; } }

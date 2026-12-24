@@ -23,6 +23,8 @@ import { backRack } from './rig.js'
 import { icons, exerciseIcon } from './icons.js'
 import { wait, runPose, records } from './engine.js'
 import { editor } from './editor.js'
+import { reviewBodyPose, applyPoseCorrections } from './pose-review.js'
+import { analyze } from './kinematics.js'
 const $ = (id) => document.getElementById(id),
   all = (q) => [...document.querySelectorAll(q)],
   visible = (id, v) => ($(id).hidden = !v),
@@ -166,6 +168,8 @@ function updateSurface() {
   document.body.classList.toggle('review', review)
   document.body.classList.toggle('editing', manual)
   visible('refine', review && ['squat', 'deadlift'].includes(kind))
+  visible('apiRefine', review && analysis?.method !== 'manual')
+  visible('apiReset', review && !!analysis?.apiBaseline)
   document.querySelector('.actions').hidden = !review
   document.querySelector('.secure').hidden = review
   $('viewer').classList.toggle('marking', manual)
@@ -784,6 +788,8 @@ function result(data) {
   )
   if (method !== 'manual')
     $('note').textContent += ' 图表沿用识别结果。模型旁显示拟合后单侧的夹角，两者可能不同。'
+  if (data.apiBaseline)
+    $('note').textContent += ' 已应用复核标点。三维仅按原估算的深度和投影比例近似调整；未测得新的深度。可恢复原始回放。'
   ov.style.pointerEvents = 'none'
   visible('play', true)
   updateSurface()
@@ -934,6 +940,32 @@ $('emptyMarks').onclick = () => {
 }
 $('refine').onclick = () => {
   if (mode === 'review') startMarks(analysis)
+}
+$('apiRefine').onclick = () => {
+  if (mode !== 'review' || analysis.method === 'manual') return
+  pause()
+  const prior = analysis
+  reviewBodyPose({ video: v, exercise: kind, frames: prior.frames, position, commit: (edits) => {
+    if (analysis !== prior || mode !== 'review') return
+    const aspect = v.videoWidth / v.videoHeight || 1
+    const corrected = applyPoseCorrections(prior.frames, edits, aspect)
+    if (!corrected.count) return toast('没有新的有效修正。')
+    const at = position
+    saved = false
+    result({ ...prior, ...analyze(corrected.frames.map(f => ({ ...f, aspect })), kind, { prefiltered: true }),
+      apiBaseline: prior.apiBaseline || { frames: prior.frames, reps: prior.reps, label: prior.label } })
+    seek(at)
+    toast('已应用 ' + corrected.count + ' 个关键帧关节点修正。' + (corrected.scale ? '' : '无法可靠估计投影比例，仅修正二维标点。'))
+  } })
+}
+$('apiReset').onclick = () => {
+  if (mode !== 'review' || !analysis.apiBaseline) return
+  const { apiBaseline, ...rest } = analysis
+  const at = position
+  saved = false
+  result({ ...rest, ...apiBaseline })
+  seek(at)
+  toast('已恢复原始姿态回放。')
 }
 let previous
 const marks = editor({

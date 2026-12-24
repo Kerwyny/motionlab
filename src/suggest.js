@@ -56,7 +56,7 @@ function preview(frame, proposal) {
   return thumb
 }
 
-async function capture(video, items, signal) {
+export async function capture(video, items, signal) {
   const decoder = document.createElement('video')
   decoder.muted = true
   decoder.playsInline = true
